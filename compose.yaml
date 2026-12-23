@@ -1,0 +1,21 @@
+name: suivi-energie-demo
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: suivi-energie-demo:local
+    init: true
+    environment:
+      DOSSIER_DONNEES: /donnees
+      INTERVALLE_SECONDES: "${INTERVALLE_SECONDES:-5}"
+      DELAI_STABILITE_SECONDES: "${DELAI_STABILITE_SECONDES:-2}"
+      MODE_LOCAL: "1"
+      DEMARRER_SURVEILLANCE: "1"
+    ports:
+      - "${IP_ECOUTE:-127.0.0.1}:${PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ./data
+        target: /donnees

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.tmp-tests/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Données d'exécution locales, jamais versionnées. Seul le jeu de référence
+# annuel de data/reference/ est versionné pour la démonstration.
+data/**
+!data/**/
+!data/reference/*.csv
+!data/**/.gitkeep
+
+# Outils
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,519 @@
+{
+  "info": {
+    "_postman_id": "9ad59c35-cbf2-47c4-aa28-8c0e014adfc2",
+    "name": "Suivi énergie - API locale",
+    "description": "Collection de la démo locale de suivi énergétique. Démarrer l'application (docker compose up --build), déposer data/reference/releves-2025-03.csv dans data/depot, attendre l'intégration puis exécuter les requêtes. La variable base_url vise http://localhost:8000. Aucune clé ni autorisation n'est nécessaire : l'API locale est sans authentification.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Service",
+      "item": [
+        {
+          "name": "Santé du service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sante",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sante"
+              ]
+            },
+            "description": "Vérifie que l'application et DuckDB répondent."
+          },
+          "response": []
+        },
+        {
+          "name": "Page web de suivi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/"
+            },
+            "description": "Page HTML de suivi, à ouvrir aussi dans un navigateur."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Intégration locale",
+      "item": [
+        {
+          "name": "Lancer un passage de la boucle",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/integration",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "integration"
+              ]
+            },
+            "description": "Disponible seulement en mode local. Demande à la boucle d'examiner le dépôt ; un fichier dont la taille est encore instable sera traité au passage suivant."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Simulation locale",
+      "item": [
+        {
+          "name": "État du chargement simulé",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/simulation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "simulation"
+              ]
+            },
+            "description": "Retourne les mois de référence, les mois intégrés, les mois restants et la progression du chargement."
+          },
+          "response": []
+        },
+        {
+          "name": "Lancer le chargement mensuel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/simulation/demarrer",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "simulation",
+                "demarrer"
+              ]
+            },
+            "description": "Dépose le premier mois restant, puis le suivant après le délai de rotation (en minutes) une fois le précédent intégré. Corps JSON : {\"delai_minutes\": 1}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delai_minutes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Charger le mois suivant maintenant",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/simulation/mois-suivant",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "simulation",
+                "mois-suivant"
+              ]
+            },
+            "description": "Dépose immédiatement le mois suivant. Si un chargement simulé attend son délai de rotation, il est raccourci ; si aucun chargement n'est en cours, un seul mois est déposé."
+          },
+          "response": []
+        },
+        {
+          "name": "Réinitialiser le système",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reinitialiser",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reinitialiser"
+              ]
+            },
+            "description": "Vide relevés, bilans, dépôt, traites et rejets. Les référentiels et les CSV de data/reference restent. Annule aussi un chargement en cours."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bilans",
+      "item": [
+        {
+          "name": "Bilans de mars 2025",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bilans?mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bilans"
+              ],
+              "query": [
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Retourne les cinq bilans mensuels enregistrés."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Questions (11)",
+      "item": [
+        {
+          "name": "Q1 - Consommation totale d'un site sur un mois",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/1?site=LYO&mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "site",
+                  "value": "LYO"
+                },
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Paramètres obligatoires : site, mois."
+          },
+          "response": []
+        },
+        {
+          "name": "Q2 - Compteur qui consomme le plus sur un site",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/2?site=LYO&mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "2"
+              ],
+              "query": [
+                {
+                  "key": "site",
+                  "value": "LYO"
+                },
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Paramètres obligatoires : site, mois."
+          },
+          "response": []
+        },
+        {
+          "name": "Q3 - Compteur qui consomme le plus en heures creuses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/3?site=LYO&mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "3"
+              ],
+              "query": [
+                {
+                  "key": "site",
+                  "value": "LYO"
+                },
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Paramètres obligatoires : site, mois."
+          },
+          "response": []
+        },
+        {
+          "name": "Q4 - Consommation moyenne par jour d'un compteur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/4?compteur=CH-01&mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "4"
+              ],
+              "query": [
+                {
+                  "key": "compteur",
+                  "value": "CH-01"
+                },
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Paramètres obligatoires : compteur, mois."
+          },
+          "response": []
+        },
+        {
+          "name": "Q5 - Sites qui ont dépassé leur objectif mensuel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/5?mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "5"
+              ],
+              "query": [
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Paramètre obligatoire : mois."
+          },
+          "response": []
+        },
+        {
+          "name": "Q6 - Classement des sites sur l'année",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/6?annee=2025",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "6"
+              ],
+              "query": [
+                {
+                  "key": "annee",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Paramètre obligatoire : annee. Le classement additionne les bilans mensuels disponibles de cette année."
+          },
+          "response": []
+        },
+        {
+          "name": "Q7 - Consommation au m² de chaque site",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/7?mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "7"
+              ],
+              "query": [
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Paramètre obligatoire : mois."
+          },
+          "response": []
+        },
+        {
+          "name": "Q8 - Part des heures creuses par site",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/8?mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "8"
+              ],
+              "query": [
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "Paramètre obligatoire : mois."
+          },
+          "response": []
+        },
+        {
+          "name": "Q9 - Évolution d'un site, mois par mois",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/9?site=LYO",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "9"
+              ],
+              "query": [
+                {
+                  "key": "site",
+                  "value": "LYO"
+                }
+              ]
+            },
+            "description": "site obligatoire ; annee facultative. Sans annee, tous les mois disponibles sont retournés."
+          },
+          "response": []
+        },
+        {
+          "name": "Q10 - Répartition par usage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/10?mois=2025-03",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "10"
+              ],
+              "query": [
+                {
+                  "key": "mois",
+                  "value": "2025-03"
+                }
+              ]
+            },
+            "description": "mois obligatoire ; site facultatif. Sans site, tous les sites sont regroupés."
+          },
+          "response": []
+        },
+        {
+          "name": "Q11 - Les 5 jours de plus forte consommation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions/11?annee=2025",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions",
+                "11"
+              ],
+              "query": [
+                {
+                  "key": "annee",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "annee ou mois facultatif (en renseigner au moins un) ; site facultatif. Sans site, tous les sites sont additionnés. Exemple annuel : annee=2025 ; exemple mensuel : mois=2025-03."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Documentation",
+      "item": [
+        {
+          "name": "Catalogue des questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/questions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "questions"
+              ]
+            },
+            "description": "Liste les 11 questions, leurs paramètres et exemples."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
